@@ -12,10 +12,10 @@ use std::sync::Arc;
 
 use super::artifacts::{
     COHERE_2_ARTIFACT, COHERE_2_NANO_ARTIFACT, COHERE_ARTIFACT, COHERE_LANGUAGES,
-    FLUID_SPEECH_PRO_ARTIFACT, GIGAAM_V3_E2E_RNNT_ARTIFACT, GRANITE_SPEECH_5_ARTIFACT,
-    GRANITE_SPEECH_5_LANGUAGES, IVRIT_WHISPER_ARTIFACT, KB_WHISPER_MEDIUM_ARTIFACT,
-    NB_WHISPER_MEDIUM_ARTIFACT, NEMOTRON_3_5_ASR_ARTIFACT, NEMOTRON_3_5_LANGUAGES,
-    NEMOTRON_3_5_LOCALES, ORUKEET_ARTIFACT, PARAKEET_ULTRA_ARTIFACT,
+    FLUID_SPEECH_PRO_ARTIFACT, GIGAAM_V3_E2E_RNNT_ARTIFACT, GIGAAM_V4_E2E_RNNT_ARTIFACT,
+    GRANITE_SPEECH_5_ARTIFACT, GRANITE_SPEECH_5_LANGUAGES, IVRIT_WHISPER_ARTIFACT,
+    KB_WHISPER_MEDIUM_ARTIFACT, NB_WHISPER_MEDIUM_ARTIFACT, NEMOTRON_3_5_ASR_ARTIFACT,
+    NEMOTRON_3_5_LANGUAGES, NEMOTRON_3_5_LOCALES, ORUKEET_ARTIFACT, PARAKEET_ULTRA_ARTIFACT,
     PARAKEET_UNIFIED_ENGLISH_ARTIFACT, PARAKEET_V2_ARTIFACT, PARAKEET_V3_ARTIFACT,
     PARAKEET_V3_LANGUAGES, QWEN_1_7B_ARTIFACT, QWEN_ARTIFACT, QWEN_LANGUAGES, QWENCLEO_ARTIFACT,
     UNDERDOG_BARK_3_CLEAN_ARTIFACT, UNDERDOG_BARK_3_PRO_ARTIFACT, WHISPER_ARTIFACT,
@@ -644,6 +644,27 @@ pub const MODELS: &[ModelDefinition] = &[
         runtime: gguf(&GIGAAM_V3_E2E_RNNT_ARTIFACT),
         languages: languages(&["ru"]),
         // Russian only: it has no language input.
+        accepts_language_hint: false,
+        supports_language_detection: false,
+    },
+    ModelDefinition {
+        id: TranscriptionModelId::GigaAmV4,
+        name: text("GigaAM v4"),
+        // transcribe.cpp's published benchmark (`gigaam-v4-e2e-rnnt` Q8_0):
+        // 30x real time on an M1 CPU, 34x on a Ryzen 4750U's Vulkan; not
+        // timed in Hex.
+        realtime: "~30x",
+        // FLEURS Russian test, Q8_0, transcribe.cpp's published conversion
+        // benchmark (`model_benchmarks`): 4.36% WER, against v3's 5.37% on
+        // Hex's run; 4.92% on FLEURS English and 2.05% on LibriSpeech
+        // test-clean.
+        word_error_rate: Some(4.36),
+        // The published GGUF advertises streaming=false.
+        streams: false,
+        runtime: gguf(&GIGAAM_V4_E2E_RNNT_ARTIFACT),
+        languages: languages(&["ru", "en"]),
+        // No language table (stt.gigaam.language.codes) and lang_detect=false:
+        // it hears both languages itself and takes no hint.
         accepts_language_hint: false,
         supports_language_detection: false,
     },

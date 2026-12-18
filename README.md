@@ -178,6 +178,7 @@ Settings' picker offers more, among others:
 - one-language models: ivrit.ai Whisper for Hebrew, GigaAM v3 for Russian,
   NB-Whisper for Norwegian, KB-Whisper for Swedish, QwenCleo-ASR for Egyptian
   Arabic
+- GigaAM v4: Russian and English, with punctuation, and a small download
 - more English models: Parakeet v2 and Underdog Bark 3.0
 
 Add a GGUF model of your own with "Add model file…" in the picker.

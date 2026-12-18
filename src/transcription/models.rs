@@ -48,6 +48,7 @@ pub enum TranscriptionModelId {
     ParakeetUltra,
     Nemotron35Asr,
     GigaAmV3,
+    GigaAmV4,
     NbWhisperMedium,
     KbWhisperMedium,
     GraniteSpeech5,
@@ -89,6 +90,7 @@ impl TranscriptionModelId {
             Self::ParakeetUltra => "parakeet_ultra",
             Self::Nemotron35Asr => "nemotron_3_5_asr",
             Self::GigaAmV3 => "gigaam_v3",
+            Self::GigaAmV4 => "gigaam_v4",
             Self::NbWhisperMedium => "nb_whisper_medium",
             Self::KbWhisperMedium => "kb_whisper_medium",
             Self::GraniteSpeech5 => "granite_speech_5",
@@ -132,6 +134,7 @@ impl FromStr for TranscriptionModelId {
             "parakeet_ultra" => Ok(Self::ParakeetUltra),
             "nemotron_3_5_asr" => Ok(Self::Nemotron35Asr),
             "gigaam_v3" => Ok(Self::GigaAmV3),
+            "gigaam_v4" => Ok(Self::GigaAmV4),
             "nb_whisper_medium" => Ok(Self::NbWhisperMedium),
             "kb_whisper_medium" => Ok(Self::KbWhisperMedium),
             "granite_speech_5" => Ok(Self::GraniteSpeech5),
@@ -255,8 +258,9 @@ pub fn all_models() -> Vec<ModelRef> {
 pub(crate) fn choices_for_runtime(language: &str) -> Vec<ModelChoice> {
     use Recommendation::{Fastest, MostAccurate, Recommended, Vocabulary};
     use TranscriptionModelId::{
-        CohereTranscribe2, GigaAmV3, IvritWhisperLargeV3Turbo, KbWhisperMedium, NbWhisperMedium,
-        ParakeetUnifiedEnglish, ParakeetV3, Qwen3Asr06B, Qwen3Asr17B, WhisperLargeV3Turbo,
+        CohereTranscribe2, GigaAmV3, GigaAmV4, IvritWhisperLargeV3Turbo, KbWhisperMedium,
+        NbWhisperMedium, ParakeetUnifiedEnglish, ParakeetV3, Qwen3Asr06B, Qwen3Asr17B,
+        WhisperLargeV3Turbo,
     };
     let choices: &[(TranscriptionModelId, Recommendation)] = match language {
         AUTO_LANGUAGE => &[(WhisperLargeV3Turbo, Recommended), (Qwen3Asr06B, Fastest)],
@@ -290,9 +294,16 @@ pub(crate) fn choices_for_runtime(language: &str) -> Vec<ModelChoice> {
             (IvritWhisperLargeV3Turbo, Recommended),
             (WhisperLargeV3Turbo, Vocabulary),
         ],
-        // FLEURS Russian test: 5.37% WER against Parakeet v3's 6.52%, and
-        // Whisper turbo's 5.36% at a fifth of its speed (Hex's run).
-        "ru" => &[(GigaAmV3, Recommended), (WhisperLargeV3Turbo, Vocabulary)],
+        // FLEURS Russian test: GigaAM v4 makes 4.36% WER on transcribe.cpp's
+        // published Q8_0 benchmark (4.92% English, 2.05% LibriSpeech
+        // test-clean); v4 is the default and v3 (5.37% on Hex's run against
+        // Parakeet v3's 6.52% and Whisper turbo's 5.36%) stays recommended
+        // beside it.
+        "ru" => &[
+            (GigaAmV4, Recommended),
+            (GigaAmV3, Recommended),
+            (WhisperLargeV3Turbo, Vocabulary),
+        ],
         // FLEURS Norwegian test: 6.68% WER against Whisper turbo's 8.94%, at
         // 0.89 times its speed and 60% of its download (Hex's run).
         "no" => &[
@@ -1260,21 +1271,43 @@ mod tests {
     }
 
     #[test]
-    fn russian_recommends_gigaam_without_a_hint() {
+    fn russian_recommends_gigaam_v4_then_v3_without_a_hint() {
         use Recommendation::{Recommended, Vocabulary};
-        use TranscriptionModelId::{GigaAmV3, WhisperLargeV3Turbo};
+        use TranscriptionModelId::{GigaAmV3, GigaAmV4, WhisperLargeV3Turbo};
         let russian: Vec<_> = choices_for_runtime("ru")
             .into_iter()
             .map(|choice| (choice.model.id, choice.recommendation))
             .collect();
         assert_eq!(
             russian,
-            [(GigaAmV3, Recommended), (WhisperLargeV3Turbo, Vocabulary)]
+            [
+                (GigaAmV4, Recommended),
+                (GigaAmV3, Recommended),
+                (WhisperLargeV3Turbo, Vocabulary),
+            ]
         );
-        let gigaam = definition(GigaAmV3);
-        assert_eq!(gigaam.language_choices(), ["ru"]);
-        assert_eq!(gigaam.runtime_language_hint("ru"), None);
-        assert_eq!(gigaam.vocabulary_use(), VocabularyUse::None);
+        let v4 = definition(GigaAmV4);
+        assert_eq!(v4.language_choices(), ["en", "ru"]);
+        assert_eq!(v4.runtime_language_hint("ru"), None);
+        assert_eq!(v4.runtime_language_hint("en"), None);
+        assert!(!v4.streams && !v4.accepts_language_hint && !v4.supports_language_detection);
+        assert_eq!(v4.vocabulary_use(), VocabularyUse::None);
+        let ModelRuntime::Gguf(artifact) = &v4.runtime else {
+            unreachable!("GigaAM v4 is a GGUF model")
+        };
+        assert_eq!(artifact.filename.as_ref(), "gigaam-v4-e2e-rnnt-Q8_0.gguf");
+        assert_eq!(artifact.revision, "442d9ac7b0e71f6db48ad8021600a51bf48509c8");
+        assert_eq!(artifact.bytes, 255_076_352);
+        assert_eq!(
+            artifact.sha256.as_ref(),
+            "debd6179b9948beba5c60c0944285e577f732610dd50dee1233884e4b46e3e29"
+        );
+        assert_eq!(artifact.architecture, "gigaam");
+        assert_eq!(artifact.variant.as_ref(), "gigaam-v4-e2e-rnnt");
+        let v3 = definition(GigaAmV3);
+        assert_eq!(v3.language_choices(), ["ru"]);
+        assert_eq!(v3.runtime_language_hint("ru"), None);
+        assert_eq!(v3.vocabulary_use(), VocabularyUse::None);
     }
 
     #[test]
@@ -1295,14 +1328,22 @@ mod tests {
     }
 
     #[test]
-    fn every_language_has_exactly_one_recommended_model() {
+    fn every_language_has_one_recommended_model_except_russian_with_both_gigaams() {
         for (language, _) in LANGUAGES {
             let recommended: Vec<_> = choices_for_runtime(language)
                 .into_iter()
                 .filter(|choice| choice.recommendation == Recommendation::Recommended)
                 .map(|choice| choice.model.id)
                 .collect();
-            assert_eq!(recommended.len(), 1, "{language}: {recommended:?}");
+            if language == "ru" {
+                // v4 is the default; v3 stays recommended beside it.
+                assert_eq!(
+                    recommended,
+                    [TranscriptionModelId::GigaAmV4, TranscriptionModelId::GigaAmV3]
+                );
+            } else {
+                assert_eq!(recommended.len(), 1, "{language}: {recommended:?}");
+            }
             assert_eq!(
                 recommended_selection(language).model,
                 recommended[0],
@@ -1540,6 +1581,7 @@ mod tests {
             (TranscriptionModelId::ParakeetUltra, "parakeet_ultra"),
             (TranscriptionModelId::Nemotron35Asr, "nemotron_3_5_asr"),
             (TranscriptionModelId::GigaAmV3, "gigaam_v3"),
+            (TranscriptionModelId::GigaAmV4, "gigaam_v4"),
             (TranscriptionModelId::NbWhisperMedium, "nb_whisper_medium"),
             (TranscriptionModelId::KbWhisperMedium, "kb_whisper_medium"),
             (TranscriptionModelId::AppleSpeech, "apple_speech"),

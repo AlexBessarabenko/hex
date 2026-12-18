@@ -2679,6 +2679,7 @@ fn transcribe_again_offers_a_language_only_for_models_that_take_one() {
     assert!(whisper.contains(&"en") && whisper.contains(&"es"));
     assert!(history::language_choices(TranscriptionModelId::ParakeetV3).is_none());
     assert!(history::language_choices(TranscriptionModelId::GigaAmV3).is_none());
+    assert!(history::language_choices(TranscriptionModelId::GigaAmV4).is_none());
 
     let mut rt = runtime("history", true, GOLDEN_SIZE);
     rt.state.settings.labs.keep_recordings = true;

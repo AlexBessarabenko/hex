@@ -1054,6 +1054,7 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("English, with the ums and uhs taken out", "Eee'leri ve ııı'ları ayıklanmış İngilizce"),
     ("Writes while you talk, in 27 languages", "Siz konuşurken yazar, 27 dilde"),
     ("Russian, with punctuation. A small download", "Noktalamalı Rusça. Küçük bir indirme"),
+    ("Russian and English, with punctuation. A small download", "Noktalamalı Rusça ve İngilizce. Küçük bir indirme"),
     ("Apple's speech recognition, kept up to date by macOS", "Apple'ın konuşma tanıma özelliği, macOS tarafından güncel tutulur"),
     ("Start using Hex", "Hex'i kullanmaya başlayın"),
     ("Transcribing…", "Yazıya dökülüyor…"),

@@ -196,6 +196,26 @@ const GIGAAM_V3_RECORD: BenchmarkRecord = BenchmarkRecord {
     hardware: Some("Radeon 8060S (Vulkan)"),
 };
 
+/// transcribe.cpp's published conversion benchmark for the Q8_0 file
+/// (handy-computer/gigaam-v4-e2e-rnnt-gguf's card and model page): FLEURS
+/// Russian test in full, 4.36% WER, with the same engine's English figures
+/// 4.92% on FLEURS and 2.05% on LibriSpeech test-clean. The card's
+/// `transcribe_cpp` metadata records the run at transcribe.cpp 65364422 and
+/// validation at 67a5bc43; batch size and timestamps for FLEURS are not
+/// recorded. Not measured in Hex.
+const GIGAAM_V4_RECORD: BenchmarkRecord = BenchmarkRecord {
+    metric: ErrorMetric::Wer,
+    value: 4.36,
+    language: "ru",
+    dataset: Some("FLEURS test"),
+    source: Some("transcribe.cpp's published conversion benchmark"),
+    source_revision: Some("65364422"),
+    utterances: Some(775),
+    batch_size: None,
+    timestamps: None,
+    hardware: Some("CUDA"),
+};
+
 /// Hex's run of the same harness over the full FLEURS Norwegian (Bokmål)
 /// test split on apollo, with the `no` hint (#1150). On the same run Whisper
 /// large-v3-turbo scored 8.94%, NB-Whisper's distilled turbo beta 8.65%,
@@ -276,6 +296,7 @@ pub fn benchmark(model: &ModelDefinition) -> Option<BenchmarkRecord> {
         TranscriptionModelId::Orukeet => Some(ORUKEET_RECORD),
         TranscriptionModelId::Nemotron35Asr => Some(NEMOTRON_3_5_ASR_RECORD),
         TranscriptionModelId::GigaAmV3 => Some(GIGAAM_V3_RECORD),
+        TranscriptionModelId::GigaAmV4 => Some(GIGAAM_V4_RECORD),
         TranscriptionModelId::NbWhisperMedium => Some(NB_WHISPER_MEDIUM_RECORD),
         TranscriptionModelId::KbWhisperMedium => Some(KB_WHISPER_MEDIUM_RECORD),
         TranscriptionModelId::CohereTranscribe2 => Some(COHERE_TRANSCRIBE_2_RECORD),

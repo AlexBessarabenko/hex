@@ -245,6 +245,22 @@ pub(super) const GIGAAM_V3_E2E_RNNT_ARTIFACT: GgufArtifact = GgufArtifact {
     architecture: "gigaam",
     variant: Cow::Borrowed("gigaam-v3-e2e-rnnt"),
 };
+// ai-sage's GigaAM v4 e2e RNN-T (MIT), Russian and English, cased and
+// punctuated. Its Zapformer encoder replaces v3's Conformer. handy-computer
+// converted ai-sage/GigaAM-v4 at 180301a to GGUF for transcribe.cpp and
+// quantized it to Q8_0; the pinned file ships the licence and notice beside
+// it. Like v3 it has no language input and no streaming runtime: the file
+// advertises streaming=false and lang_detect=false.
+pub(super) const GIGAAM_V4_E2E_RNNT_ARTIFACT: GgufArtifact = GgufArtifact {
+    filename: Cow::Borrowed("gigaam-v4-e2e-rnnt-Q8_0.gguf"),
+    stored_as: None,
+    revision: "442d9ac7b0e71f6db48ad8021600a51bf48509c8",
+    repository: "handy-computer/gigaam-v4-e2e-rnnt-gguf",
+    bytes: 255_076_352,
+    sha256: Cow::Borrowed("debd6179b9948beba5c60c0944285e577f732610dd50dee1233884e4b46e3e29"),
+    architecture: "gigaam",
+    variant: Cow::Borrowed("gigaam-v4-e2e-rnnt"),
+};
 // The National Library of Norway's NB-Whisper Medium (Apache-2.0), a
 // Whisper medium fine-tune for Norwegian: NbAiLab's own whisper.cpp Q5_0
 // file at nb-whisper-medium 0ed074d5, which transcribe.cpp loads as Whisper.

@@ -2,8 +2,7 @@
 //! Terms: dictation is "диктовка", shortcut "сочетание клавиш", Settings
 //! "Настройки", meetings "встречи", and vocabulary "словарь".
 
-use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::{collections::HashMap, sync::OnceLock};
 
 use super::screenshots::{Language, merged};
 
@@ -1065,6 +1064,7 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("English, with the ums and uhs taken out", "Английский, без «э-э» и «м-м»"),
     ("Writes while you talk, in 27 languages", "Пишет, пока вы говорите, 27 языков"),
     ("Russian, with punctuation. A small download", "Русский, с пунктуацией. Небольшая загрузка"),
+    ("Russian and English, with punctuation. A small download", "Русский и английский, с пунктуацией. Небольшая загрузка"),
     ("Apple's speech recognition, kept up to date by macOS", "Распознавание речи Apple, которое обновляет macOS"),
     ("Start using Hex", "Начать пользоваться Hex"),
     ("Transcribing…", "Распознавание…"),

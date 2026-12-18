@@ -268,6 +268,7 @@ mod tests {
             ParakeetV2,
             CohereTranscribe,
             GigaAmV3,
+            GigaAmV4,
             IvritWhisperLargeV3Turbo,
             AppleSpeech,
         ] {

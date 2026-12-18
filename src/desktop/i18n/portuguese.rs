@@ -2,8 +2,7 @@
 //! native speaker. Terms: dictation is "ditado", vocabulary "vocabulário",
 //! replacements "substituições", and meetings "reuniões".
 
-use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::{collections::HashMap, sync::OnceLock};
 
 use super::screenshots::{Language, merged};
 
@@ -1074,6 +1073,7 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("English, with the ums and uhs taken out", "Inglês, sem os éé e hum"),
     ("Writes while you talk, in 27 languages", "Escreve enquanto você fala, em 27 idiomas"),
     ("Russian, with punctuation. A small download", "Russo, com pontuação. Um download pequeno"),
+    ("Russian and English, with punctuation. A small download", "Russo e inglês, com pontuação. Um download pequeno"),
     ("Apple's speech recognition, kept up to date by macOS", "O reconhecimento de voz da Apple, mantido atualizado pelo macOS"),
     ("Start using Hex", "Começar a usar o Hex"),
     ("Transcribing…", "Transcrevendo…"),

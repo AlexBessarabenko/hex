@@ -1837,10 +1837,16 @@ mod tests {
         ]);
         assert!(multilingual.accepts_language_hint);
         assert_eq!(multilingual.runtime_language_hint("ru"), Some("ru"));
-        // A GigaAM without a language table (v3) still hears Russian itself.
+        // A GigaAM without a language table (v3, v4) still hears its
+        // languages itself.
         let russian_only = gigaam(&[("general.languages", &["ru"])]);
         assert!(!russian_only.accepts_language_hint);
         assert_eq!(russian_only.runtime_language_hint("ru"), None);
+        let v4 = gigaam(&[("general.languages", &["ru", "en"])]);
+        assert!(!v4.accepts_language_hint);
+        assert_eq!(v4.languages.as_ref(), &["ru", "en"][..]);
+        assert_eq!(v4.runtime_language_hint("ru"), None);
+        assert_eq!(v4.runtime_language_hint("en"), None);
     }
 
     #[test]
